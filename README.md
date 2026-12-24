@@ -117,3 +117,179 @@ Partly. `generation.py` reads the saved `chunks.json` and `vectors.json`, not th
 | A new or updated PDF | `fmjl` → `load_data` → `embeding_chunk` → `generation` |
 
 Rule: if the change affects what is stored, rebuild first. If it only affects how a question gets answered, just run `generation`.
+
+---
+
+## Roadmap: Stage 2 → Stage 3 (workflow, no code)
+
+My step-by-step plan. Do the steps in order. After every step: **measure, then log the result.**
+
+### Golden rules
+
+| Do | Don't |
+|---|---|
+| Change one thing, then measure | Change chunk size, model and top-k at the same time |
+| Measure retrieval (hit@k) before reading answers | Judge a change by reading one answer |
+| Put each new method in its own file and import it | Write BM25, reranking etc. inside `generation.py` |
+| Put settings in `Developer/data/config.py` as UPPER_CASE names (`TOP_K = 5`, `RRF_K = 60`) | Hard-code numbers like `[:3]` or `[:50]` in many files |
+| Use lowercase_snake_case for files and functions (`bm25_search`) | Use spaces or capitals in file names |
+| Rebuild (`load_data` → `embeding_chunk`) after changing chunks | Edit `chunks.json` or `vectors.json` by hand |
+| Keep API keys only in `.env` | Paste keys in chat, code or commits |
+| Run from the project root with `python -m ...` | Run a file from inside its own folder |
+
+### The two pipelines
+
+Every RAG system has two parts. Knowing which part a change belongs to tells me what to re-run.
+
+**Offline (indexing): run once, and again only when the data changes**
+```
+PDF → fmjl → FmjlLoader (base.py) → split into chunks (load_data.py)
+    → [optional: contextual header] → embed (embeding_chunk.py)
+    → save chunks.json + vectors.json
+```
+
+**Online (query): runs for every question**
+```
+question → embed question → search (vector / BM25 / hybrid)
+         → rerank → select + order context → prompt → Claude → answer + citations
+```
+
+`generation.py` is the manager of the online pipeline. It only calls functions from other files, one line per step.
+
+### Step 0: Build the measuring tool first
+
+Why: without it I can't tell if a change helped. This is why I got stuck before.
+
+1. Make `Test/eval_set.json`. For each test question store: the question, the correct answer, and an **evidence phrase** (a short exact sentence copied from the book that contains the answer).
+   - Use evidence phrases, not chunk numbers. Chunk numbers change every rebuild; the phrase doesn't.
+2. Make `Test/eval_retrieval.py`. For each question: run the search → get the ranked chunk list → find the first chunk that contains the evidence phrase → record its rank.
+3. Print a summary: hit@3, hit@5, hit@10, hit@25 (how many questions had the right chunk inside the top k).
+4. Let the script take the search method as a choice (vector, bm25, hybrid, rerank), so every step below uses the same tool.
+5. Make `Test/results.md` with one row per experiment: date | what I changed | hit@3 | hit@10 | correctness | note.
+6. Run it on the current system (vector only). This is my **baseline**.
+
+### Stage 2: Better retrieval
+
+**2.1 Better chunking: done.** Chapter-based `FmjlLoader` + `RecursiveCharacterTextSplitter`. Pick one chunk size and freeze it. Don't touch it again in Stage 2.
+
+**2.2 BM25 (keyword search)**
+File: `Developer/Knowledge_Retrival/retrival_augmented_generation/bm25_retrieval.py`. Library: `rank_bm25`.
+1. Load the chunks with `load_chunks()`: the same chunks, in the same order, as vector search.
+2. Tokenize each chunk: lowercase → keep only words → list of words.
+3. Build the BM25 index from all tokenized chunks. Build it **once**, when the file is imported, not for every question.
+4. Search function: tokenize the question **the same way** → one score per chunk → sort → return the top-k chunk **indexes**.
+5. Measure (method = bm25). Log it.
+- No need to save the index to JSON. 812 chunks build in under a second.
+- Return indexes, not text, so vector and BM25 results can be combined.
+
+**2.3 Hybrid search (vector + BM25 with RRF)**
+File: `.../retrival_augmented_generation/hybrid_retrieval.py`
+1. Get the vector top 50 indexes (the existing cosine search).
+2. Get the BM25 top 50 indexes.
+3. Combine with RRF (Reciprocal Rank Fusion): from each list, a chunk gets `1 / (60 + rank)`. Add the two scores, then sort.
+4. Return the fused index list.
+5. Measure (method = hybrid). Log it.
+- Use ranks, not raw scores: cosine and BM25 scores are on different scales.
+
+**2.4 Reranking**
+File: `.../retrival_augmented_generation/reranker.py`. Model: a cross-encoder, e.g. `cross-encoder/ms-marco-MiniLM-L-6-v2` (from `sentence-transformers`).
+1. Take the hybrid top 50.
+2. Make pairs: (question, chunk text) for each of the 50.
+3. The cross-encoder scores each pair. It reads the question and chunk together, so it is more accurate than cosine.
+4. Sort by that score → return the top 5.
+5. Measure (method = rerank). Log it.
+- Rerank only the top 50, never all 812. It is slow.
+
+**2.5 Query rewriting / multi-query**
+File: `.../retrival_augmented_generation/query_rewrite.py`
+1. Ask Claude Haiku: "Write 3 different versions of this question."
+2. Search with each version (hybrid).
+3. Merge all the result lists with RRF.
+4. Rerank → top 5.
+5. Measure. Log it, including the extra cost (1 LLM call per question).
+
+**2.6 Metadata filtering**
+Where: `Developer/spilliting/base.py` (the loader), then rebuild.
+1. Add `chapter_no` (1–24) to each Document's metadata in `FmjlLoader`.
+2. Rebuild: `load_data` → `embeding_chunk`.
+3. Before searching: if the question names a chapter, keep only the chunks with that `chapter_no`, then search inside them.
+4. Measure only on questions that name a chapter. The others should not change.
+
+**2.7 Contextual chunk headers (fixes Q4-type questions)**
+File: `Developer/Knowledge_Retrival/embedding/contextual_headers.py` (offline script)
+1. For each chunk, send the chapter text + the chunk to Claude Haiku: "Write 1–2 sentences saying who and what this chunk is about."
+2. Save the header in each chunk's metadata in `chunks.json`. Keep the original text unchanged.
+3. In `embeding_chunk.py`, embed **header + chunk text** instead of the chunk text only.
+4. Give header + text to BM25 too.
+5. Rebuild vectors → measure. Log it.
+- Run this once (812 LLM calls) and save the results, so I never pay twice.
+- Use prompt caching for the chapter text, since it repeats for many chunks.
+
+**Stage 2 is done when:** every method is logged in `results.md`, the best one is used in `generation.py`, and hit@5 is clearly above the baseline.
+
+### Stage 3: Better context and answers
+
+From here, measure **answers** (Correctness, Faithfulness, citations) with the rubric in `Test/test.txt`, because retrieval is now fixed.
+
+**3.1 Connect the Stage 1 JSON data.** Already in use (`chunks.json`, `vectors.json`). Nothing new to build.
+
+**3.2 Parent-child retrieval**
+File: `.../retrival_augmented_generation/parent_child.py`
+1. Search on the small chunks (children), because they match questions well.
+2. For each top child, use its metadata (`chapter`, position) to get the bigger text around it (the parent): the neighbouring chunks.
+3. Send the parents to Claude, not the children.
+- Don't send whole chapters. Keep it small (e.g. the child plus 1 neighbour on each side).
+
+**3.3 Better context selection**
+In `generation.py`, or a small `context_builder.py`:
+1. Remove duplicates (the same chunk found twice, or overlapping parents).
+2. Sort the final chunks by their position in the book, so the story reads in order.
+3. Stop adding chunks when a token budget is reached (e.g. about 4,000 tokens).
+
+**3.4 Context compression**
+File: `.../retrival_augmented_generation/compressor.py`
+1. For each selected chunk, keep only the sentences related to the question (using Haiku, or sentence-level similarity).
+2. Send the shorter context to Claude.
+3. Measure the tokens sent (should go down) and Correctness (must not go down).
+
+**3.5 Document-aware prompts**
+In `create_rag_prompt` (`generation.py`):
+1. Tell the model the source: "This is from *Persuasion* by Jane Austen."
+2. Label each chunk with its chapter and page, e.g. `[Chunk 3 | Chapter 23 | Page 312]`.
+
+**3.6 Citations**
+1. Use the labels from 3.5.
+2. The prompt says: "After each fact, cite the chunk label, like [Chunk 3]."
+3. When the answer comes back, check that every cited label was really in the context. Count the wrong ones.
+4. Show the chapter and page to the user under the answer.
+
+**3.7 Memory (follow-up questions)**
+File: `Users/chat_memory.py`
+1. Keep the last few (question, answer) turns in a list.
+2. Before retrieval, rewrite a follow-up ("And who did she marry?") into a full question ("Who did Anne Elliot marry?") using the history.
+3. Search with the rewritten question. Don't put the whole history into the search.
+
+**Stage 3 is done when:** answers cite chapter and page, the citations are correct, follow-up questions work, and Correctness on the test set is clearly above the Stage 2 result.
+
+### What to re-run after each change
+
+| What I change | What to run |
+|---|---|
+| Search method (BM25, hybrid, rerank, query rewrite) | `eval_retrieval` → `generation` |
+| Prompt, citations, compression, memory | `generation`, then score the answers |
+| Loader metadata (e.g. `chapter_no`) or chunk size | `load_data` → `embeding_chunk` → `eval_retrieval` |
+| Contextual headers | `contextual_headers` → `embeding_chunk` → `eval_retrieval` |
+| Embedding model (change it in both embed files) | `embeding_chunk` → `eval_retrieval` |
+
+### Where code goes
+
+| Folder / file | What goes there | What does NOT go there |
+|---|---|---|
+| `Developer/spilliting/base.py` | Loading the fmjl, metadata | Search or LLM code |
+| `Developer/Knowledge_Retrival/load_data_chunk/` | Splitting into chunks | Embedding |
+| `Developer/Knowledge_Retrival/embedding/` | Offline work: embeddings, contextual headers | Anything that runs per question |
+| `Developer/Knowledge_Retrival/retrival_augmented_generation/` | Online work: one file per search method, reranker, generation | Building or saving data |
+| `Stores/storage.py` | Only load/save functions | Logic |
+| `Developer/data/config.py` | UPPER_CASE settings: paths, model names, `TOP_K`, `RRF_K` | Functions |
+| `Test/` | `eval_set.json`, `eval_retrieval.py`, `results.md`, `test.txt` | Project code |
+| `Developer/data/*.json` | Generated files only | Hand edits |

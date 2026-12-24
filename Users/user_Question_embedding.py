@@ -2,7 +2,7 @@ from langchain_classic.embeddings import HuggingFaceEmbeddings
 from Users.user_Question import questionAsking
 from Stores.storage import save_question_vectors
 
-model_name= "sentence-transformers/all-mpnet-base-v2"  
+model_name= "Alibaba-NLP/gte-Qwen2-1.5B-instruct"  
 model_kwargs = {'device': 'cpu'}  
 encode_kwargs = {'normalize_embeddings': False}  
 hf = HuggingFaceEmbeddings(  

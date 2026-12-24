@@ -11,3 +11,5 @@ def cosine_similarties(vec1, vec2):
     retrieval= dot/(norm1 @ norm2.T)
     return retrieval
 
+
+

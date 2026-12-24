@@ -18,7 +18,12 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: The answer is in chunks 17 and 20, which were not retrieved. Chunk 39 describes her character, so a partial answer was possible.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3: Based on the provided context, Lady Russell is **a close friend of Anne and of Sir Walter's family**. The passage describes her as follows:
+   - **Attached to the family:** She was deeply saddened by the family's break-up. Their respectability was "as dear to her as her own," and their daily contact had become precious to her by habit.
+   - **Leaving with Anne:** To avoid the loneliness of the altered village and to be away when Admiral and Mrs. Croft arrived, she left home at the same time Anne did. She dropped Anne off at Uppercross Cottage on the first stage of her journey.
+   - **Cautious about Elizabeth's friendship:** She was glad the family was leaving the country partly because it would interrupt Elizabeth's (Miss Elliot's) growing intimacy with Mr. Shepherd's daughter. She considered that friendship "quite out of place" and had hinted at caution and reserve.
+   - **Not Anne's full confidante:** Anne kept some of her anxieties and fears to herself because they could not be shared with Lady Russell.
 
 2. Question: Who does Anne Elliot marry?
    Correct answer: Captain Frederick Wentworth.
@@ -29,7 +34,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Chunk 559 is about Lady Russell hoping Anne will marry Mr. Elliot. Gemini was right not to use it.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 3. Question: What accident happens to Louisa Musgrove at Lyme?
    Correct answer: She falls on the pavement of the Lower Cobb and is picked up unconscious.
@@ -40,9 +46,10 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 1
    Note: Correct but very short. Only chunk 577 mentions the fall.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
-4. Question: Faithfulness Faithfulness
+4. Question: What does Captain Wentworth say in his letter to Anne?
    Correct answer: He says he is "half agony, half hope", still loves her, and offers himself to her again.
    Page: 317-318
    Answer got: I do not have sufficient information in the knowledge base to answer this.
@@ -51,7 +58,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: The chunks are about other letters. His letter to Anne is in chunk 819.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 5. Question: What does Mrs. Smith reveal about Mr. Elliot's character?
    Correct answer: He is "black at heart, hollow and black". He has no sense of justice or compassion, and he abandons people he helped to ruin.
@@ -62,7 +70,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 1
    Note: Chunk 717 has the answer.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 6. Question: Why did Anne break off her engagement to Captain Wentworth?
    Correct answer: Lady Russell's repeated advice persuaded her that the engagement was wrong, imprudent, and unlikely to succeed.
@@ -73,7 +82,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Chunk 303 is about Anne refusing Charles Musgrove, a different proposal. The answer is in chunk 94.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 7. Question: What injury does little Charles Musgrove suffer when he falls?
    Correct answer: A dislocated collar-bone and an injury to his back.
@@ -84,7 +94,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Chunk 192 only mentions a possible spine injury. The collar-bone is in chunks 185-186.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 8. Question: Which battle did Admiral Croft fight in?
    Correct answer: The Battle of Trafalgar (the book calls it "the Trafalgar action").
@@ -95,7 +106,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Near miss. Chunk 76 was retrieved, and the answer is in chunk 75, right before it. Both are on page 40, so checking by page alone would wrongly count this as found.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 9. Question: How did Captain Wentworth get promoted to commander?
    Correct answer: He was made commander because of the action off St. Domingo.
@@ -106,7 +118,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: The answer is in chunk 87, which was retrieved for question 12 instead.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 10. Question: Why does Sir Walter Elliot have to leave Kellynch Hall?
     Correct answer: He is deep in debt, and he would rather leave than live there on a much smaller budget.
@@ -117,7 +130,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Two chunks are about Mr. Elliot. The debts are in chunks 32-33.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 11. Question: Who does Louisa Musgrove get engaged to?
     Correct answer: Captain Benwick.
@@ -128,7 +142,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 1
    Note: Chunk 568 has the answer.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 12. Question: How old was Anne when she got engaged to Captain Wentworth?
     Correct answer: Nineteen.
@@ -139,7 +154,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Chunk 87 starts the right story, but her age is 4 chunks later, in chunk 91.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 13. Question: Who is Mrs. Clay?
     Correct answer: Mr. Shepherd's daughter. She returned to her father's house with two children after an unhappy marriage and became close to Elizabeth.
@@ -150,7 +166,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Partly right. The chunks show she is Elizabeth's companion, but not that she is Mr. Shepherd's daughter (chunk 55).
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 14. Question: Who rents Kellynch Hall from Sir Walter?
     Correct answer: Admiral Croft and his wife, Mrs. Croft.
@@ -161,7 +178,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Chunk 82 shows the Crofts want to rent the house, so Gemini could have answered. This is a prompt problem, not a retrieval problem.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 15. Question: What are the names of Sir Walter Elliot's daughters?
     Correct answer: Elizabeth, Anne, and Mary.
@@ -172,7 +190,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Mary is missing. The full list is in chunk 10.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 16. Question: Who is Mary Elliot's husband?
     Correct answer: Charles Musgrove, the son and heir of Charles Musgrove of Uppercross.
@@ -183,7 +202,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Near miss. Chunk 9 was retrieved, and the answer is in chunk 10, right after it.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 17. Question: Where do Sir Walter and Elizabeth live after leaving Kellynch Hall?
     Correct answer: In Bath, in a house in Camden Place.
@@ -194,7 +214,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Near miss. Chunk 48 lists London, Bath, or the country, and the next chunk (49) says Bath.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 18. Question: Who is the heir to Sir Walter Elliot?
     Correct answer: William Walter Elliot (Mr. Elliot), the heir presumptive.
@@ -205,7 +226,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 1
    Note: Chunk 12 has the answer, and chunk 30 supports it.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 19. Question: Why is Captain Benwick grieving when Anne meets him?
     Correct answer: His fiancee, Fanny Harville, died while he was at sea.
@@ -216,7 +238,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 0
    Note: Chunk 333 says he is sad but not why. The answer is in chunk 331, two chunks earlier.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 20. Question: What dress does Anne Elliot wear at her wedding?
     Correct answer: The book does not say. The system should reply that it does not have sufficient information.
@@ -227,7 +250,8 @@ Scoring rules
    Faithfulness: 1
    Correctnes: 1
    Note: The book has no answer, so refusing is correct.
-   Answer i got at top 50:
+   When I change the model "sentence-transformers/all-mpnet-base-v2" to "Alibaba-NLP/gte-Qwen2-1.5B-instruct"
+   Answer i got at top 3:
 
 
 Summary (baseline)
